@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ShoreLock — ячейки хранения на пляже</title>
+<meta name="description" content="ShoreLock: умные ячейки хранения на пляжных зонтах. Сканируй QR-код, выбери время и открой ячейку.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8ec;--card:#ffffff;--ink:#0b2a3a;--mute:#4d6b7a;--sea:#0fb5ba;--deep:#066a85;--coral:#ff6b57;--sun:#ffc94a;--line:#e6dcc8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06202c;--card:#0c3042;--ink:#f4efe2;--mute:#9bbac6;--line:#18485e}}
+:root[data-theme="dark"]{--bg:#06202c;--card:#0c3042;--ink:#f4efe2;--mute:#9bbac6;--line:#18485e}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.1}
+section{padding:72px 20px;max-width:1040px;margin:auto}
+h2{font-size:clamp(28px,5vw,42px);margin-bottom:14px}
+.lead{color:var(--mute);max-width:620px;margin-bottom:32px}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;background:linear-gradient(180deg,#ffb35c 0%,#ff6b57 38%,#0fb5ba 62%,#066a85 100%);padding:24px 20px 120px}
+.sun{position:absolute;top:10%;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:#ffe08a;box-shadow:0 0 90px 40px rgba(255,224,138,.6);animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.hero-in{position:relative;z-index:2;max-width:720px}
+.tag{display:inline-block;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);font-size:14px;margin-bottom:18px}
+.hero h1{font-size:clamp(40px,9vw,84px);text-shadow:0 4px 24px rgba(0,0,0,.2)}
+.hero p{font-size:clamp(17px,2.4vw,21px);margin:18px auto 28px;max-width:560px}
+.btn{display:inline-block;border:0;cursor:pointer;font:600 17px system-ui,sans-serif;padding:15px 30px;border-radius:99px;background:var(--coral);color:#fff;box-shadow:0 8px 24px rgba(255,107,87,.45);transition:transform .2s,box-shadow .2s;text-decoration:none}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn.ghost{background:rgba(255,255,255,.2);box-shadow:none;margin-left:8px}
+.waves{position:absolute;bottom:0;left:0;width:100%;height:110px}
+.waves path{animation:wave 9s linear infinite}
+.waves path:nth-child(2){animation-duration:14s;animation-direction:reverse;opacity:.6}
+@keyframes wave{to{transform:translateX(-50%)}}
+.umb{position:absolute;bottom:90px;font-size:44px;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(4deg)}}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-6px);box-shadow:0 16px 36px rgba(6,106,133,.15)}
+.card .ic{font-size:34px;margin-bottom:10px}
+.card h3{font-size:21px;margin-bottom:6px}
+.card p{color:var(--mute);font-size:15px}
+.num{font:700 15px system-ui;color:var(--coral);margin-bottom:6px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+.demo{display:grid;gap:32px;grid-template-columns:1fr;align-items:center}
+@media(min-width:800px){.demo{grid-template-columns:1fr 1fr}}
+.phone{width:min(300px,100%);margin:auto;background:#0b2a3a;border-radius:38px;padding:12px;box-shadow:0 24px 60px rgba(6,106,133,.35)}
+.screen{background:var(--bg);border-radius:28px;min-height:480px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;text-align:center;justify-content:center}
+.qr{width:150px;height:150px;margin:auto;border-radius:14px;background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/30px 30px,#fff;border:8px solid #fff;position:relative;cursor:pointer;animation:pulse 2.4s infinite}
+.qr::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--coral);box-shadow:0 0 12px var(--coral);animation:scan 2s ease-in-out infinite}
+@keyframes scan{0%,100%{top:0}50%{top:100%}}
+.opts{display:grid;gap:8px}
+.opt{padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:600 15px system-ui;display:flex;justify-content:space-between;transition:.2s}
+.opt.on{border-color:var(--sea);background:rgba(15,181,186,.12)}
+.hide{display:none!important}
+.lock{font-size:72px;transition:transform .6s}
+.lock.open{transform:rotate(-20deg) scale(1.2)}
+.note{font-size:13px;color:var(--mute)}
+.band{background:linear-gradient(135deg,var(--deep),var(--sea));color:#fff;border-radius:28px;padding:40px 24px;text-align:center}
+.band .stats{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:24px}
+.band b{display:block;font:700 34px Georgia,serif}
+.pill{display:inline-block;padding:7px 14px;margin:4px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px}
+footer{text-align:center;color:var(--mute);padding:40px 20px 60px;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="sun"></div>
+  <span class="umb" style="left:8%">⛱️</span><span class="umb" style="right:9%;animation-delay:-2s">🏖️</span>
+  <div class="hero-in">
+    <span class="tag">🌴 Умные ячейки на пляжных зонтах</span>
+    <h1>Оставь вещи.<br>Иди в море.</h1>
+    <p>Наведи камеру на QR-код на зонте, выбери время и открой личную ячейку. Телефон, ключи и кошелёк под замком, а ты свободен.</p>
+    <a class="btn" href="#demo">Попробовать демо</a><a class="btn ghost" href="#how">Как это работает</a>
+  </div>
+  <svg class="waves" viewBox="0 0 2400 110" preserveAspectRatio="none"><path fill="#fff8ec" d="M0 60C200 20 400 100 600 60S1000 20 1200 60s400 40 600 0 400 40 600 0V110H0Z"/><path fill="#fff8ec" d="M0 70C200 30 400 100 600 70S1000 40 1200 70s400 30 600-10 400 40 600 10V110H0Z"/></svg>
+</header>
+
+<section id="problem" class="reveal">
+  <h2>Знакомая проблема</h2>
+  <p class="lead">На пляже всегда один вопрос: с кем оставить вещи? Из-за него люди не заходят в воду надолго, по очереди сторожат сумки и всё равно переживают.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">😟</div><h3>Тревога</h3><p>Плаваешь, а мысли о рюкзаке на песке.</p></div>
+    <div class="card"><div class="ic">🏊</div><h3>Нет свободы</h3><p>Компания дежурит по очереди вместо отдыха.</p></div>
+    <div class="card"><div class="ic">🔒</div><h3>Нет решения</h3><p>Стационарные локеры далеко от вашего места.</p></div>
+  </div>
+</section>
+
+<section id="how" class="reveal">
+  <h2>Три шага до свободы</h2>
+  <p class="lead">Без приложений и регистрации. Только камера телефона.</p>
+  <div class="grid">
+    <div class="card"><div class="num">ШАГ 1</div><div class="ic">📷</div><h3>Сканируй</h3><p>QR-код закреплён на ячейке под вашим зонтом.</p></div>
+    <div class="card"><div class="num">ШАГ 2</div><div class="ic">💳</div><h3>Оплати</h3><p>Выбери время: час, три часа или весь день.</p></div>
+    <div class="card"><div class="num">ШАГ 3</div><div class="ic">🔓</div><h3>Открой</h3><p>Замок щёлкает, кладёшь вещи, закрываешь и купаешься.</p></div>
+  </div>
+</section>
+
+<section id="demo" class="reveal">
+  <h2>Попробуй прямо здесь</h2>
+  <p class="lead">Это интерактивная демонстрация. Нажми на QR-код на экране телефона.</p>
+  <div class="demo">
+    <div class="phone"><div class="screen" id="scr">
+      <div id="s1"><div class="note">Зонт №14 · Пляж «Лазурный»</div><br><div class="qr" id="qr" title="Нажми"></div><br><b>Нажми на QR-код</b><div class="note">имитация сканирования</div></div>
+      <div id="s2" class="hide">
+        <h3>Ячейка №14</h3><div class="note" style="margin:6px 0 14px">Выберите время хранения</div>
+        <div class="opts" id="opts">
+          <button class="opt" data-p="3"><span>⏱ 1 час</span><span>3 €</span></button>
+          <button class="opt on" data-p="6"><span>🌤 3 часа</span><span>6 €</span></button>
+          <button class="opt" data-p="10"><span>☀️ Весь день</span><span>10 €</span></button>
+        </div><br>
+        <button class="btn" id="pay" style="width:100%">Оплатить 6 €</button>
+        <div class="note" style="margin-top:8px">Демо: реальная оплата не подключена</div>
+      </div>
+      <div id="s3" class="hide"><div class="lock" id="lk">🔒</div><h3 id="t3">Проверяем оплату…</h3><p class="note" id="n3">Одну секунду</p><br><button class="btn hide" id="again">Ещё раз</button></div>
+    </div></div>
+    <div>
+      <h3 style="font-size:26px;margin-bottom:10px">Что внутри ячейки</h3>
+      <span class="pill">🔋 Зарядка для телефона</span><span class="pill">❄️ Охлаждающая вставка</span><span class="pill">🧴 Место под крем и очки</span><span class="pill">💧 Защита от песка и воды</span><span class="pill">🔔 Напоминание: время вышло</span>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>Идеи, которые цепляют</h2>
+  <p class="lead">Чем ячейка отличается от обычного локера.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">☀️</div><h3>UV-напоминание</h3><p>Раз в два часа сообщение: «Пора нанести крем».</p></div>
+    <div class="card"><div class="ic">🍹</div><h3>Бары рядом</h3><p>После оплаты скидка на коктейль у партнёров пляжа.</p></div>
+    <div class="card"><div class="ic">👨‍👩‍👧</div><h3>Семейный доступ</h3><p>Один QR открывает ячейку всем из вашей компании.</p></div>
+    <div class="card"><div class="ic">📸</div><h3>Фото-зонт</h3><p>Яркий дизайн зонтов превращает их в точку для селфи.</p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="band">
+    <h2>Почему это работает</h2>
+    <p style="max-width:600px;margin:auto">Пляжный отдых сезонный, а потребность оставить вещи вечная. Ячейка стоит там, где человек уже находится: не нужно идти до камеры хранения.</p>
+    <div class="stats"><div><b>0</b>регистраций</div><div><b>10 сек</b>до открытия</div><div><b>24/7</b>без персонала</div></div>
+  </div>
+  <p class="note" style="margin-top:14px;text-align:center">Для проекта стоит отдельно проверить цены конкурентов (камеры хранения, смарт-локеры) и спрос на конкретных пляжах.</p>
+</section>
+
+<footer>⛱️ ShoreLock · Демо-версия концепции · Оплата не подключена</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let price=6;
+function show(n){['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('hide',i!==n))}
+$('qr').onclick=()=>show(1);
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');price=b.dataset.p;$('pay').textContent='Оплатить '+price+' €';
+});
+$('pay').onclick=()=>{
+  show(2);$('lk').textContent='🔒';$('lk').classList.remove('open');$('t3').textContent='Проверяем оплату…';$('n3').textContent='Одну секунду';$('again').classList.add('hide');
+  setTimeout(()=>{$('lk').textContent='🔓';$('lk').classList.add('open');$('t3').textContent='Ячейка открыта!';$('n3').textContent='Положи вещи и закрой дверцу. Хорошего отдыха ☀️';$('again').classList.remove('hide')},1500);
+};
+$('again').onclick=()=>show(0);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
